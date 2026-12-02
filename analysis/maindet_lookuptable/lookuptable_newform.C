@@ -69,6 +69,7 @@ struct tableEntry {
 // Structure to hold energy-based lookup table entries
 struct tableEntry_energy {
     double energy, scale;
+    int idx;
 };
 
 // Load a position lookup table for each ring and fill a vector
@@ -154,12 +155,14 @@ std::vector<tableEntry_energy> LoadLookupTable_electron_energy(const std::string
     std::ifstream file(filename);
     std::string line;
     getline(file, line); // skip header
+    int idx = 0;
     while (std::getline(file, line)) {
         std::stringstream ss(line);
         tableEntry_energy e;
         std::string tmp;
         std::getline(ss, tmp, ','); e.energy = atof(tmp.c_str());
         std::getline(ss, tmp, ','); e.scale = atof(tmp.c_str());
+        e.idx = idx; idx++;
         lookupTable.push_back(e);
     }
     std::cout << "Loaded " << lookupTable.size() << " Energy table entries.\n";
@@ -204,9 +207,15 @@ double cal_PE(double h, double v,double theta,double phi,vector<tableEntry>& loo
 }
 
 //  Function to return the energy scaling factor for a given hit energy using the energy lookup table
-double cal_PE_energy(double energy,vector<tableEntry_energy>& lookupTable) {
+//  
+double cal_PE_energy(double energy,vector<tableEntry_energy>& lookupTable, bool kinetic = true) {
+    // lookup tables are as a function of total energy but we usually use kinetic in the simulations, make this explicit
+    double offset = 0;
+    if(kinetic){
+        offset = 0.511;
+    }
     for (auto& e : lookupTable) {
-        if (energy >= e.energy-1 && energy < e.energy+1) {
+        if (energy >= (e.energy - offset) - 1 && energy < (e.energy - offset) + 1) {
             return e.scale;
         }
     }
