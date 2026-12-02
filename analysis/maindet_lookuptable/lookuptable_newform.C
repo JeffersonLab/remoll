@@ -46,18 +46,6 @@
 #include <stdexcept>
 #include <sys/stat.h>
 
-
-// function prototypes
-std::vector<std::vector<tableEntry>> LoadPositionTables(std::string tabledir);
-std::vector<std::vector<tableEntry_energy>> LoadEnergyTables(std::string tabledir);
-std::vector<tableEntry> LoadLookupTable_electron_position(const std::string& filename);
-std::vector<std::vector<tableEntry>> MakePositionLookupMatrix(const std::vector<tableEntry>& lookupTable);
-std::vector<tableEntry_energy> LoadLookupTable_electron_energy(const std::string& filename);
-double GetMeanPE(double h, double v,vector<tableEntry>& lookupTable);
-double cal_PE(double h, double v,double theta,double phi,vector<tableEntry>& lookupTable);
-double cal_PE_interp(double h, double v, double theta, double phi, vector<vector<tableEntry>>& lookupMatrix);
-double cal_PE_energy(double energy,vector<tableEntry_energy>& lookupTable);
-
 // Structure to hold position-based lookup table entries
 struct tableEntry {
     double hmin, hmax;
@@ -71,6 +59,17 @@ struct tableEntry_energy {
     double energy, scale;
     int idx;
 };
+
+// function prototypes
+std::vector<std::vector<tableEntry>> LoadPositionTables(std::string tabledir);
+std::vector<std::vector<tableEntry_energy>> LoadEnergyTables(std::string tabledir);
+std::vector<tableEntry> LoadLookupTable_electron_position(const std::string& filename);
+std::vector<std::vector<tableEntry>> MakePositionLookupMatrix(const std::vector<tableEntry>& lookupTable);
+std::vector<tableEntry_energy> LoadLookupTable_electron_energy(const std::string& filename);
+double GetMeanPE(double h, double v,vector<tableEntry>& lookupTable);
+double cal_PE(double h, double v,double theta,double phi,vector<tableEntry>& lookupTable);
+double cal_PE_interp(double h, double v, double theta, double phi, vector<vector<tableEntry>>& lookupMatrix);
+double cal_PE_energy(double energy,vector<tableEntry_energy>& lookupTable, bool kinetic);
 
 // Load a position lookup table for each ring and fill a vector
 std::vector<std::vector<tableEntry>> LoadPositionTables(std::string tabledir){
