@@ -7,6 +7,10 @@
 #include "G4Version.hh"
 #include "G4TrackingManager.hh"
 #include "G4OpticalPhoton.hh"
+#include "G4LogicalVolume.hh"
+#include "G4Material.hh"
+#include "G4VPhysicalVolume.hh"
+#include "G4VProcess.hh"
 
 remollTrackingAction::remollTrackingAction()
 {
@@ -30,6 +34,31 @@ void remollTrackingAction::PreUserTrackingAction(const G4Track* aTrack)
     #else
     const_cast<G4Track*>(aTrack)->SetUserInformation(new remollUserTrackInformation());
     #endif
+    usertrackinfo = aTrack->GetUserInformation();
+  }
+
+  remollUserTrackInformation* remollusertrackinfo =
+      dynamic_cast<remollUserTrackInformation*>(usertrackinfo);
+  // Optical processes can suspend a track and resume it in another volume.
+  // Keep its original birthplace instead of replacing it on each resume.
+  if (remollusertrackinfo != nullptr && aTrack->GetCurrentStepNumber() == 0) {
+    const G4VPhysicalVolume* volume = aTrack->GetVolume();
+    if (volume != nullptr) {
+      remollusertrackinfo->SetCreatorPhysicalVolumeID(volume->GetInstanceID());
+      remollusertrackinfo->SetCreatorPhysicalVolumeName(volume->GetName());
+
+      const G4LogicalVolume* logical = volume->GetLogicalVolume();
+      if (logical != nullptr && logical->GetMaterial() != nullptr) {
+        remollusertrackinfo->SetCreatorMaterialID(logical->GetMaterial()->GetIndex());
+        remollusertrackinfo->SetCreatorMaterialName(logical->GetMaterial()->GetName());
+      }
+    }
+
+    const G4VProcess* creator = aTrack->GetCreatorProcess();
+    if (creator != nullptr) {
+      remollusertrackinfo->SetCreatorProcessID(creator->GetProcessSubType());
+      remollusertrackinfo->SetCreatorProcessName(creator->GetProcessName());
+    }
   }
 
   // Track primary electron only

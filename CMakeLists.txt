@@ -88,6 +88,8 @@ foreach(file ${headers})
     list(APPEND needsdict ${file})
   endif()
 endforeach()
+# Rebuild the hit dictionary when the output struct changes.
+list(APPEND needsdict ${PROJECT_SOURCE_DIR}/include/remolltypes.hh)
 build_root_dictionary(
   ${PROJECT_NAME}
   ${needsdict}
@@ -254,6 +256,13 @@ target_link_libraries(lib${PROJECT_NAME}
     ${PYTHIA6_LIBRARIES}
     ${cadmesh_LIBRARIES}
   )
+
+if(BUILD_TESTING)
+  enable_testing()
+  add_executable(test_hit_creation tests/tracking/creation_test.cc)
+  target_link_libraries(test_hit_creation PRIVATE lib${PROJECT_NAME})
+  add_test(NAME hit_creation COMMAND test_hit_creation)
+endif()
 
 install(TARGETS lib${PROJECT_NAME}
   EXPORT ${MAIN_PROJECT_NAME_LC}-exports
