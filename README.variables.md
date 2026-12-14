@@ -117,7 +117,10 @@ The branch `hit` is filled for every hit.
 These fields describe the track itself and stay unchanged if tracking resumes.
 Volume and material IDs can change between runs. Missing IDs are −1 and
 missing names are empty. Each name holds up to 254 bytes plus a null terminator.
-Older files lack these fields.
+
+Older files lack the six creation fields. When using these fields, keep old
+and new files in separate `TChain` objects. ROOT can otherwise reuse creation
+values from a previous entry when it reads an older file.
 
 Examples:
 ```
