@@ -95,6 +95,12 @@ The branch `hit` is filled for every hit.
 - hit.pid	Geant4 particle type per http://pdg.lbl.gov/2018/reviews/rpp2018-rev-monte-carlo-numbering.pdf
 - hit.trid	Geant4 track identifier (1 = first particle created)
 - hit.mtrid	Geant4 mother track identifier (0 = particle from gun)
+- hit.creator_physvol_name	Physical volume where the track first started
+- hit.creator_physvol_id	Geant4 instance ID of that physical volume
+- hit.creator_material_name	Material in the starting volume
+- hit.creator_material_id	Geant4 material table index
+- hit.creator_process_name	Geant4 process that created the track (empty for primaries)
+- hit.creator_process_id	Geant4 process subtype (−1 for primaries)
 - hit.t		Hit time [ns]
 - hit.[xyz]	Hit position, global coordinates [mm]
 - hit.[xyz]l	Hit position, local coordinates [mm]
@@ -108,8 +114,17 @@ The branch `hit` is filled for every hit.
 - hit.m		Particle rest mass [MeV]
 - hit.edep	Energy deposited in this detector by this hit [MeV]
 
+These fields describe the track itself and stay unchanged if tracking resumes.
+Volume and material IDs can change between runs. Missing IDs are −1 and
+missing names are empty. Each name holds up to 254 bytes plus a null terminator.
+
+Older files lack the six creation fields. When using these fields, keep old
+and new files in separate `TChain` objects. ROOT can otherwise reuse creation
+values from a previous entry when it reads an older file.
+
 Examples:
 ```
+T->Draw("hit.vz", "hit.creator_process_name == \"eIoni\"")
 T->Draw("hit.x/m:hit.y/m","hit.pid < 20")
 ```
 
