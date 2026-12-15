@@ -207,7 +207,8 @@ void remollPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
 
 
     // Calculate rate
-    SamplingType_t sampling_type = fEventGen->GetSamplingType();
+    // (primary generators such as HEPEvt have no fEventGen: use target luminosity)
+    SamplingType_t sampling_type = fEventGen ? fEventGen->GetSamplingType() : kActiveTargetVolume;
     if (fEvent->fRate == 0) { // If the rate is set to 0 then calculate it using the cross section
         fEvent->fRate  = fEvent->fEffXs * fBeamTarg.GetEffLumin(sampling_type) / nthrown;
 

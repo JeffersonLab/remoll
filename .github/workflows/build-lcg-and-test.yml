@@ -3,60 +3,64 @@ name: Build LCG and Test
 on: [push, pull_request]
 
 env:
-  LCG: "LCG_101"
-  sys: "x86_64-ubuntu2004-gcc9-opt"
+  # LCG_109 provides Geant4 11.4.0 and ROOT 6.38
+  LCG: "LCG_109"
+  sys: "x86_64-el9-gcc13-opt"
 
 jobs:
   build:
-    runs-on: ubuntu-20.04
-    strategy:
-      fail-fast: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-    - uses: actions/checkout@v2
-    - uses: cvmfs-contrib/github-action-cvmfs@v2
+    - uses: actions/checkout@v7
+    - uses: cvmfs-contrib/github-action-cvmfs@v5
       with:
-        cvmfs_repositories: 'sft.cern.ch,geant4.cern.ch'
-    - uses: aidasoft/run-lcg-view@v1
+        cvmfs_repositories: 'sft.cern.ch,sft-nightlies.cern.ch,geant4.cern.ch'
+    - uses: aidasoft/run-lcg-view@v6
       with:
         release-platform: ${{ env.LCG }}/${{ env.sys }}
         run: |
+          git config --global --add safe.directory '*'
           cmake -Bbuild -S. -DCMAKE_INSTALL_PREFIX=install/
-          cmake --build build 
+          cmake --build build -j4
           cmake --build build --target install
     - run: |
-        tar -cvf install.tar install/
-    - uses: actions/upload-artifact@v2
+        tar -cf install.tar install/
+    - uses: actions/upload-artifact@v7
       with:
         name: ${{ env.LCG }}-${{ env.sys }}
         path: install.tar
         retention-days: 1
-          
+
   test_geometries:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     needs: build
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         suite: ["load", "validate", "overlap"]
     steps:
-    - uses: actions/checkout@v2
-    - uses: cvmfs-contrib/github-action-cvmfs@v2
+    - uses: actions/checkout@v7
+    - uses: cvmfs-contrib/github-action-cvmfs@v5
       with:
-        cvmfs_repositories: 'sft.cern.ch,geant4.cern.ch'
-    - uses: actions/download-artifact@v2
+        cvmfs_repositories: 'sft.cern.ch,sft-nightlies.cern.ch,geant4.cern.ch'
+    - uses: actions/download-artifact@v8
       with:
         name: ${{ env.LCG }}-${{ env.sys }}
     - run: |
-        tar -xvf install.tar
-    - uses: aidasoft/run-lcg-view@v1
+        tar -xf install.tar
+    - uses: aidasoft/run-lcg-view@v6
       with:
         release-platform: ${{ env.LCG }}/${{ env.sys }}
         run: |
+          git config --global --add safe.directory '*'
           mkdir -p logfiles rootfiles
           source install/bin/remoll.sh
           scripts/tests/test_geometries.sh ${{ matrix.suite }}
           ls -al logfiles rootfiles
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v7
+      if: always()
       with:
         name: test_geometries_${{ matrix.suite }}_logfiles
         path: |
@@ -64,31 +68,36 @@ jobs:
         retention-days: 3
 
   test_macros:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     needs: build
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         suite: ["unit", "commit", "release"]
     steps:
-    - uses: actions/checkout@v2
-    - uses: cvmfs-contrib/github-action-cvmfs@v2
+    - uses: actions/checkout@v7
+    - uses: cvmfs-contrib/github-action-cvmfs@v5
       with:
-        cvmfs_repositories: 'sft.cern.ch,geant4.cern.ch'
-    - uses: actions/download-artifact@v2
+        cvmfs_repositories: 'sft.cern.ch,sft-nightlies.cern.ch,geant4.cern.ch'
+    - uses: actions/download-artifact@v8
       with:
         name: ${{ env.LCG }}-${{ env.sys }}
     - run: |
-        tar -xvf install.tar
-    - uses: aidasoft/run-lcg-view@v1
+        tar -xf install.tar
+    - uses: aidasoft/run-lcg-view@v6
       with:
         release-platform: ${{ env.LCG }}/${{ env.sys }}
         run: |
+          git config --global --add safe.directory '*'
+          # needed by test_macros.sh and convert-mixmaxrng-state.sh
+          dnf install -y time gawk
           mkdir -p logfiles rootfiles
           source install/bin/remoll.sh
           scripts/tests/test_macros.sh ${{ matrix.suite }}
           ls -al logfiles rootfiles
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v7
+      if: always()
       with:
         name: test_macros_${{ matrix.suite }}_logfiles
         path: |
