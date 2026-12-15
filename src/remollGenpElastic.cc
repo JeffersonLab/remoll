@@ -267,9 +267,14 @@ void remollGenpElastic::SamplePhysics(remollVertex *vert, remollEvent *evt){
     // A_n = A_n^(Eq24) * exp(-B Q2 / 2)
     // B = 8 GeV^-2 is hardcoded, as the paper suggest that gives a good description of the nucleon
     // Compton cross section from the optical point to -t ~ 0.8 GeV^2.
-    // Total photoproduction cross section on the proton is set as 0.1mb, see section III Master Formula.
+    // Total photoproduction cross section on the proton, sigma_gp, see section III Master Formula.
+    // the paper uses an energy-dependent fit, so sigma_gp is Donnachie-Landshoff fit
+    // A. Donnachie and P. V. Landshoff, Phys. Lett. B 296 (1992) 227 [hep-ph/9209205]
+    // sigma_gp = 0.0677 s^0.0808 + 0.129 s^-0.4525 mb
 
-    G4double sigma_gp = 0.1*millibarn;
+    G4double s_cm = proton_mass_c2*proton_mass_c2 + 2.0*proton_mass_c2*beamE;
+    G4double s_gev2 = s_cm/(GeV*GeV);
+    G4double sigma_gp = ( 0.0677*pow(s_gev2, 0.0808) + 0.129*pow(s_gev2, -0.4525) )*millibarn;
     const G4bool   useComptonFF = true;
     const G4double B_compton    = 8.0/(GeV*GeV);
     
@@ -302,7 +307,6 @@ void remollGenpElastic::SamplePhysics(remollVertex *vert, remollEvent *evt){
     // s = M^2 + 2 M E,  p* = M E / sqrt(s),  sin(thcom/2) = sqrt(Q2) / (2 p*)
     // where E is the beam energy at the vertex
 
-    G4double s_cm  = proton_mass_c2*proton_mass_c2 + 2.0*proton_mass_c2*beamE;
     G4double pstar = proton_mass_c2*beamE/sqrt(s_cm);
     G4double thcom = 2.0*asin( sqrt(q2)/(2.0*pstar) );
 
