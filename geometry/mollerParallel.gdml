@@ -23,6 +23,10 @@
 
 <solids>
   &world;
+  <tube 
+    name="SensDet470VirtualPlane_solid" 
+    startphi="0" deltaphi="360" aunit="deg"
+    rmax="600" rmin="0" z="1" lunit="mm"/>
   
   <tube  
     name="hallVerticalWallDet_solid" 
@@ -134,8 +138,8 @@
     <twoDimVertex x="242" y="1048"/>
     <twoDimVertex x="226" y="1061"/>
     <twoDimVertex x="207" y="1065"/>
-    <section zOrder="0" zPosition="0" xOffset="0" yOffset="0" scalingFactor="1"/>
-    <section zOrder="1" zPosition="3" xOffset="0" yOffset="0" scalingFactor="1"/>
+    <section zOrder="0" zPosition="0" xOffset="0" yOffset="RADIAL_SHIFT" scalingFactor="1"/>
+    <section zOrder="1" zPosition="3" xOffset="0" yOffset="RADIAL_SHIFT" scalingFactor="1"/>
   </xtru>
 
   <xtru name="trigScintVirtual_solid_plane34" lunit="mm">
@@ -158,14 +162,22 @@
     <twoDimVertex x="242" y="1079"/>
     <twoDimVertex x="226" y="1092"/>
     <twoDimVertex x="207" y="1096"/>
-    <section zOrder="0" zPosition="0" xOffset="0" yOffset="0" scalingFactor="1"/>
-    <section zOrder="1" zPosition="3" xOffset="0" yOffset="0" scalingFactor="1"/>
+    <section zOrder="0" zPosition="0" xOffset="0" yOffset="RADIAL_SHIFT" scalingFactor="1"/>
+    <section zOrder="1" zPosition="3" xOffset="0" yOffset="RADIAL_SHIFT" scalingFactor="1"/>
   </xtru>
 
 
 </solids>
 
 <structure>
+
+   <volume name="SensDet470VirtualPlane_log">
+    <materialref ref="G4_Galactic"/>
+    <solidref ref="SensDet470VirtualPlane_solid"/>
+    <auxiliary auxtype="SensDet" auxvalue="planeDet"/>
+    <auxiliary auxtype="DetNo" auxvalue="470"/>
+   </volume>
+
     <volume name="hallVerticalWallDet_logic">
      <materialref ref="G4_Galactic"/>
      <solidref ref="hallVerticalWallDet_solid"/>
@@ -1306,6 +1318,11 @@
   <volume name="ParallelWorld_logical">
     <materialref ref="G4_Galactic"/>
     <solidref ref="parallel_solid"/>
+
+    <physvol name="SensDet470VirtualPlane_phys">
+     <volumeref ref="SensDet470VirtualPlane_log"/>
+     <positionref ref="SensDet470VirtualPlane_pos"/>
+    </physvol>
 
     <physvol name="hallVerticalWallDet">
       <volumeref ref="hallVerticalWallDet_logic"/>

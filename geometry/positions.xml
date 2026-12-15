@@ -6,6 +6,11 @@
 
 -->
      
+<!-- Shared radial shift in mm for physical GEMTS and parallel trigger sectors. -->
+<constant name="IN" value="0"/>
+<constant name="OUT" value="711.6579"/>
+<constant name="RADIAL_SHIFT" value="IN"/>
+
 <!-- Hall center position (MOLLER target is upstream of pivot) -->
 <position name="hallCenter" x="0.0" y="0.0" z="0.0" unit="mm"/>
 
@@ -142,3 +147,6 @@
 <!-- trigger scintillator virtual detector position -->
 <position name="TRIGSCINT_virtualPlane_pos_0" unit="mm" x="0" y="0" z="19724+80.0"/>
 <position name="TRIGSCINT_virtualPlane_pos_3" unit="mm" x="0" y="0" z="19724+920.3"/>
+
+<!-- detector 470 position -->
+<position name="SensDet470VirtualPlane_pos" z="4600.0" unit="mm"/>

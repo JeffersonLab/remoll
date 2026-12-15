@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Combined front tracking geometry: GEMS + Trigger Scintillator (YA) -->
-<!-- RADIAL POSITION SWITCH: edit RADIAL_SHIFT on line 42 (value="IN" or value="OUT"). -->
+<!-- RADIAL POSITION SWITCH: edit RADIAL_SHIFT in positions.xml (value="IN" or value="OUT"). -->
 <!DOCTYPE gdml [
+  <!ENTITY positions SYSTEM "../positions.xml">
   <!ENTITY materials SYSTEM "trigscintMaterials.xml">
   <!ENTITY matrices  SYSTEM "trigscintMatrices.xml">
 ]>
@@ -30,15 +31,7 @@
     <constant name="n_rots_01"	value="0"/>
     <constant name="n_rots_23"	value="0"/>
 
-    <!-- ================================================================ -->
-    <!-- RADIAL POSITION SWITCH: GEMs and trigger scintillators             -->
-    <!-- IN:  normal detector positions (0 mm outward shift).              -->
-    <!-- OUT: move all detectors 2 m outward (2000 mm).                  -->
-    <!-- Set RADIAL_SHIFT to IN or OUT, then reload and check geometry.   -->
-    <!-- ================================================================ -->
-    <constant name="IN" value="0"/>
-    <constant name="OUT" value="711.6579"/>
-    <constant name="RADIAL_SHIFT" value="OUT"/>
+    &positions;
 
     <!-- YA: trig scint constants -->
     <constant name="SCALE"     value="0.1"/>
