@@ -195,7 +195,12 @@ endif()
 #----------------------------------------------------------------------------
 # Pythia6 (optional)
 #
-find_package(Pythia6 QUIET)
+# Off by default: recent Geant4 versions ship a FindPythia6.cmake that aborts
+# the configuration of any project other than the Geant4 examples.
+option(WITH_PYTHIA6 "Build with Pythia6 support" OFF)
+if(WITH_PYTHIA6)
+  find_package(Pythia6 QUIET)
+endif()
 if(PYTHIA6_FOUND)
   message(STATUS "Pythia6 found --> building with Pythia6 enabled.")
   add_definitions(-DG4LIB_USE_PYTHIA)

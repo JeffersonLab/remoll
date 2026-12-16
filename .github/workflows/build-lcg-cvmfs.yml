@@ -2,40 +2,27 @@ name: Build LCG on CVMFS
 
 on: [push, pull_request]
 
+# Note: there is no macOS job because CVMFS cannot be mounted on GitHub's
+# macOS runners (see the aidasoft/run-lcg-view README).
+
 jobs:
   linux:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        LCG: ["LCG_101/x86_64-ubuntu2004-gcc9-opt",
-              "LCG_99/x86_64-ubuntu2004-gcc9-opt"]
+        LCG: ["LCG_109/x86_64-el9-gcc13-opt",   # Geant4 11.4.0
+              "LCG_108/x86_64-el9-gcc13-opt"]   # Geant4 11.3.2
     steps:
-    - uses: actions/checkout@v2
-    - uses: cvmfs-contrib/github-action-cvmfs@v2
+    - uses: actions/checkout@v7
+    - uses: cvmfs-contrib/github-action-cvmfs@v5
       with:
-        cvmfs_repositories: 'sft.cern.ch,geant4.cern.ch'
-    - uses: aidasoft/run-lcg-view@v1
+        cvmfs_repositories: 'sft.cern.ch,sft-nightlies.cern.ch,geant4.cern.ch'
+    - uses: aidasoft/run-lcg-view@v6
       with:
         release-platform: ${{ matrix.LCG }}
         run: |
+          git config --global --add safe.directory '*'
           cmake -Bbuild -S.
-          cmake --build build
-
-  macos:
-    runs-on: macos-10.15
-    strategy:
-      matrix:
-        LCG: ["LCG_101/x86_64-mac1015-clang120-opt",
-              "LCG_99/x86_64-mac1015-clang120-opt"]
-    steps:
-    - uses: actions/checkout@v2
-    - uses: cvmfs-contrib/github-action-cvmfs@v2
-      with:
-        cvmfs_repositories: 'sft.cern.ch,geant4.cern.ch'
-    - uses: aidasoft/run-lcg-view@v1
-      with:
-        release-platform: ${{ matrix.LCG }}
-        run: |
-          cmake -Bbuild -S.
-          cmake --build build
+          cmake --build build -j4
