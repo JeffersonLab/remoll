@@ -91,7 +91,8 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           # needed by test_macros.sh and convert-mixmaxrng-state.sh
-          dnf install -y time gawk
+          # (clean environment: the LCG PYTHONHOME breaks the system python of dnf)
+          env -i PATH=/usr/sbin:/usr/bin dnf install -y time gawk
           mkdir -p logfiles rootfiles
           source install/bin/remoll.sh
           scripts/tests/test_macros.sh ${{ matrix.suite }}
