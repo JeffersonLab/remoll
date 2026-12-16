@@ -85,6 +85,8 @@ jobs:
         name: ${{ env.LCG }}-${{ env.sys }}
     - run: |
         tar -xf install.tar
+        # the field maps are downloaded by the build job and only exist in install/
+        ln -s install/share/remoll/map_directory map_directory
     - uses: aidasoft/run-lcg-view@v6
       with:
         release-platform: ${{ env.LCG }}/${{ env.sys }}
