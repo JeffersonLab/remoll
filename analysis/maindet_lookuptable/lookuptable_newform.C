@@ -187,13 +187,13 @@ double cal_PE(double h, double v,double theta,double phi,vector<tableEntry>& loo
         if (h > e.hmin-1e-9 && h < e.hmax+1e-9 && v >= e.vmin-1e-9 && v < e.vmax+1e-9) {
             double theta1 = theta;
             double phi1 = TMath::DegToRad() * phi;
-            double px = e.pn0;
+            double px = theta < 0 ? e.pn0 : e.pt0;
             double py;
             // different polynomial fits for negative and positive theta
             if(theta <= 0){
                 py = e.pn0+e.pn1*theta1+e.pn2*theta1*theta1;
             } else {
-                py = e.pt0+e.pt1*theta1+e.pt2*theta1;
+                py = e.pt0+e.pt1*theta1+e.pt2*theta1*theta1;
             }
             if(py == 0){
                 return 0;
