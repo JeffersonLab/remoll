@@ -1,5 +1,5 @@
 # This must be called before initialize
-/remoll/setgeofile geometry/mollerMother.gdml
+/remoll/geometry/setfile geometry/mollerMother.gdml
 
 # This must be explicitly called
 /run/initialize
@@ -14,17 +14,17 @@
 
 /remoll/beamene 11 GeV
 
-#/remoll/gen inelasticAl
-#/remoll/gen quasielasticAl
-/remoll/gen elasticAl
+#/remoll/evgen/set inelasticAl
+#/remoll/evgen/set quasielasticAl
+/remoll/evgen/set elasticAl
 
-/remoll/targname DSAlTarg
+/remoll/target/volume DSAl
 
 /remoll/beamcurr 85 microampere
 
 # Make interactions with W, Cu, and Pb
 # realistic rather than pure absorbers
-/remoll/kryptonite true
+/remoll/kryptonite/enable
 
 /remoll/filename remoll_eAlelastic_down.root
 
