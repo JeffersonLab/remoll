@@ -216,7 +216,7 @@
     <materialref ref="G4_Galactic"/>
     <solidref ref="TargetPosition_solid"/>
     <physvol>
-      <volumeref ref="TargetAl_1_mm_logical"/>
+      <volumeref ref="TargetAl_2_mm_logical"/>
       <position z="-125/2*cm"/>
     </physvol>
     <auxiliary auxtype="TargetSystem" auxvalue="Al_2mm_US"/>
