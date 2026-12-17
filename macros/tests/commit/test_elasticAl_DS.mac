@@ -20,7 +20,7 @@
 #/remoll/evgen/set quasielasticAl
 /remoll/evgen/set elasticAl
 
-/remoll/targname DSAlTarg
+/remoll/target/volume DSAl
 
 # Generation limits
 # theta
