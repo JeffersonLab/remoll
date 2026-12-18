@@ -238,7 +238,7 @@ getPeResponseWithoutLP(
     * (energy - eLow) / (eHigh - eLow);
 
     if (value < 0.0) value = 0.0;
-    return value;
+    return value * 1.2;
 }
 
 /*============================================================
@@ -315,7 +315,7 @@ inline Double_t calc_LP_preserve(Int_t detNum)
 
     // Convert to sector index: 1 -> 28
     Int_t sector = detNum - 73000;
-    std::cout << "sector = " << sector << std::endl;
+    // std::cout << "sector = " << sector << std::endl;
 
     // Sector pattern:
     //   1 : closed
@@ -328,7 +328,7 @@ inline Double_t calc_LP_preserve(Int_t detNum)
     // Closed + transition sectors preserve 33% with 425 nm LP filter
 
     Double_t LP_preserve = (sector % 4 == 3) ? 0.22 : 0.33;
-    std::cout << "LP_preserve = " << LP_preserve << std::endl;
+    // std::cout << "LP_preserve = " << LP_preserve << std::endl;
 
     return LP_preserve;
 }
@@ -355,7 +355,7 @@ inline Double_t getPeResponse(Int_t detNum, Int_t pid, Double_t energy, Double_t
     Double_t valueLP = value * lpFactor;
 
     if (valueLP < 0.0) valueLP = 0.0;
-    return valueLP;
+    return valueLP * 1.2;
 }
 };
 #endif  // SHOWER_MAX_RESPONSE_LOOKUP_H

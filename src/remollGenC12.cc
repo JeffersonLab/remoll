@@ -134,8 +134,8 @@ void remollGenC12::GenInelastic(G4double beamE,G4double theta,
     }while(W2/GeV/GeV<0 || W2/GeV/GeV>10 || Q2/GeV/GeV<0.0 || Q2/GeV/GeV>10); //this is because F1F2IN09 won't work for W>3 and Q2>10
     
     // Mott scattering
-    G4double MOTT = pow((hbarc/GeV/m*fine_structure_const/(2.*beamE/GeV)*CTH/STH/STH),2)/microbarn; // units: ubarn
-
+    G4double MOTT = pow((hbarc/GeV/m*fine_structure_const/(2.*beamE/GeV)*CTH/STH/STH),2)/(microbarn/m2); // units: ubarn
+    
     G4int A=12;
     G4int Z=6;
     G4int bad=F1F2IN09(Z, A, Q2/GeV/GeV, W2/GeV/GeV, F1, F2);  
@@ -189,7 +189,7 @@ void remollGenC12::GenQuasiElastic(G4double beamE,G4double theta,
   W2 = proton_mass_c2*proton_mass_c2 + 2.0*proton_mass_c2*Nu - Q2;
   
   // Mott scattering
-  G4double MOTT = pow((hbarc/GeV/m*fine_structure_const/(2.*beamE/GeV)*CTH/STH/STH),2)/microbarn; // units: ubarn
+  G4double MOTT = pow((hbarc/GeV/m*fine_structure_const/(2.*beamE/GeV)*CTH/STH/STH),2)/(microbarn/m2); // units: ubarn
 
   G4int A=12;
   G4int Z=6;

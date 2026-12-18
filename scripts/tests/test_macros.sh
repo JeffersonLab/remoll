@@ -67,6 +67,9 @@ rm -rf ${logfiles}/time.log
 export TIME="%E real,\t%U user,\t%S sys,\t%C"
 time="time -a -o ${logfiles}/time.log"
 
+# Names of the macros that did not complete (empty if all is well)
+failed=""
+
 # Run test suite macros as requested
 for macro in ${macros}/${macroglob} ; do
 
@@ -79,6 +82,14 @@ for macro in ${macros}/${macroglob} ; do
 	mkdir -p ${logfiles}
 	$time $prefix remoll ${macro} 2>&1 | tee ${logfiles}/${name}.log
 
+	# Geant4 abandons a macro at the first invalid command, but remoll still
+	# returns success, so look for the error message in the log file
+	if grep -qE "Batch is interrupted|COMMAND NOT FOUND" ${logfiles}/${name}.log ; then
+		echo "ERROR: remoll macro ${name} was interrupted."
+		failed="${failed} ${name}"
+		continue
+	fi
+
 	# Unit tests do not have output
 	if [ "$suite" == "unit" ] ; then
 		continue
@@ -90,7 +101,8 @@ for macro in ${macros}/${macroglob} ; do
 		rootfile=${rootfiles}/${name}.root
 		mv -f ${name}.root ${rootfile}
 	else
-	        echo "Output file ${name}.root not found."
+	        echo "ERROR: Output file ${name}.root not found."
+	        failed="${failed} ${name}"
 	        continue
 	fi
 
@@ -105,3 +117,9 @@ for macro in ${macros}/${macroglob} ; do
 
 done
 cat ${logfiles}/time.log
+
+# Report failures only now, so one bad macro does not hide the others
+if [ -n "${failed}" ] ; then
+	echo "ERROR: the following macros failed:${failed}"
+	exit 1
+fi
