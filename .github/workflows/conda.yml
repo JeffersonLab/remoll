@@ -1,0 +1,97 @@
+name: Build with conda
+
+# Tests the conda instructions in README.Compiling.md on Linux, macOS, and
+# Windows (WSL). Keep the packages and commands here the same as in the README.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/conda.yml'
+      - 'README.Compiling.md'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+  schedule:
+    # Weekly, to notice when new conda-forge packages break the build
+    - cron: '17 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - macos-15          # Apple silicon
+          - macos-15-intel    # Intel
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: mamba-org/setup-micromamba@v3
+      with:
+        environment-name: remoll
+        create-args: >-
+          -c conda-forge
+          geant4=11.4
+          root>=6.36
+          cmake
+          make
+          cxx-compiler
+          libboost-devel
+          libvulkan-headers
+    - name: Show versions
+      run: |
+        echo "Geant4 $(geant4-config --version), Qt: $(geant4-config --has-feature qt)"
+        echo "ROOT $(root-config --version)"
+    - name: Compile
+      run: |
+        cmake -B build -S . -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DCMAKE_INSTALL_PREFIX=$PWD/install
+        cmake --build build -j4 --target install
+    - name: Run example
+      run: |
+        build/remoll macros/runexample.mac
+        test -s remollout.root
+
+  windows-wsl:
+    name: windows (WSL, Ubuntu 24.04)
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: wsl-bash {0}
+    steps:
+    - uses: Vampire/setup-wsl@v7
+      with:
+        distribution: Ubuntu-24.04
+        additional-packages: git curl ca-certificates
+    - name: Install dependencies
+      run: |
+        mkdir -p ~/bin
+        curl -fL -o ~/bin/micromamba https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64
+        chmod +x ~/bin/micromamba
+        export MAMBA_ROOT_PREFIX=~/micromamba
+        ~/bin/micromamba create -y -n remoll -c conda-forge "geant4=11.4" "root>=6.36" \
+            cmake make cxx-compiler libboost-devel libvulkan-headers
+    # Clone inside WSL: a Windows checkout is slow to compile and changes line endings
+    - name: Compile and run example
+      run: |
+        set +u
+        export MAMBA_ROOT_PREFIX=~/micromamba
+        eval "$(~/bin/micromamba shell hook -s bash)"
+        micromamba activate remoll
+        git init ~/remoll
+        cd ~/remoll
+        git fetch --depth 1 https://github.com/${{ github.repository }}.git ${{ github.sha }}
+        git checkout FETCH_HEAD
+        cmake -B build -S . -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DCMAKE_INSTALL_PREFIX=$PWD/install
+        cmake --build build -j4 --target install
+        build/remoll macros/runexample.mac
+        test -s remollout.root
