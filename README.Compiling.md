@@ -38,7 +38,7 @@ Install micromamba (skip this if you already have it), and then **open a new ter
 Create the environment and activate it:
 ```
 micromamba create -n remoll -c conda-forge "geant4=11.4" "root>=6.36" \
-    cmake make cxx-compiler libboost-devel libvulkan-headers
+    cmake make cxx-compiler libboost-devel libvulkan-headers "hdf5=*=nompi*"
 micromamba activate remoll
 ```
 
@@ -66,6 +66,7 @@ In every new terminal, run `micromamba activate remoll` before you use or compil
 CMake remembers earlier settings. After you fix a problem with the environment, delete the `build` directory and run both `cmake` commands again.
 
 - `Could NOT find ZLIB: Found unsuitable version`: CMake found the system libraries. Include `-DCMAKE_PREFIX_PATH=$CONDA_PREFIX`.
+- `Could NOT find MPI (missing: MPI_C_FOUND C)`: conda installed a version of HDF5 that needs MPI, which remoll does not use. Run `micromamba install -n remoll -c conda-forge "hdf5=*=nompi*"`.
 - `'bits/timesize.h' file not found`, followed by a `rootcling` crash: CMake found the system Vulkan headers and added `/usr/include` to the build. Run `micromamba install -n remoll -c conda-forge libvulkan-headers`.
 
 ### Using a specific Geant4 version

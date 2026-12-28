@@ -47,6 +47,7 @@ jobs:
           cxx-compiler
           libboost-devel
           libvulkan-headers
+          hdf5=*=nompi*
     - name: Show versions
       run: |
         echo "Geant4 $(geant4-config --version), Qt: $(geant4-config --has-feature qt)"
@@ -79,7 +80,7 @@ jobs:
         chmod +x ~/bin/micromamba
         export MAMBA_ROOT_PREFIX=~/micromamba
         ~/bin/micromamba create -y -n remoll -c conda-forge "geant4=11.4" "root>=6.36" \
-            cmake make cxx-compiler libboost-devel libvulkan-headers
+            cmake make cxx-compiler libboost-devel libvulkan-headers "hdf5=*=nompi*"
     # Clone inside WSL: a Windows checkout is slow to compile and changes line endings
     - name: Compile and run example
       run: |
