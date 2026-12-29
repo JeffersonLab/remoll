@@ -1,5 +1,7 @@
 # Docker container
 
+> **Warning:** the pre-built images on Docker Hub have not been updated for several years and contain an old version of remoll. To use the current code, [compile it with conda](README.Compiling.md#compiling-with-conda-recommended).
+
 Simulations for the MOLLER experiment can be run using [Docker](https://www.docker.com/get-started) containers. Docker containers include a fully working simulation environment and all dependencies (Geant4, ROOT).
 
 The instructions below explicitly use the `develop` code branch. Every branch is available as a tag on Docker Hub.
