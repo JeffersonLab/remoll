@@ -150,8 +150,8 @@
   <element Z="26" formula="Fe" name="Fe" >
     <fraction ref="Fe54" n="0.0584" />
     <fraction ref="Fe56" n="0.9175" />
-    <fraction ref="Fe54" n="0.0212" />
-    <fraction ref="Fe54" n="0.0028" />
+    <fraction ref="Fe57" n="0.0212" />
+    <fraction ref="Fe58" n="0.0028" />
   </element>
 
 
@@ -449,16 +449,16 @@
   <!-- Defined for the next material "Water-CW" for Col1 water channel -->
   <material name="Water" state="liquid">
     <D value="1.0" unit="g/cm3"/>
-    <fraction n="0.667" ref="H"/>
-    <fraction n="0.333" ref="O"/>
+    <fraction n="0.1119" ref="H"/>
+    <fraction n="0.8881" ref="O"/>
   </material>
 
   <!--The following material is defined to aviod complicated coll1 design
-  The matrial is defined by 44% of H2O and 56% of CW95 -->
+  The material is 69% water and 31% CW90 by volume; the fractions are by mass -->
   <material name="Water_CW" state="solid">
     <D value="5.96" unit="g/cm3"/>
-    <fraction n="0.69" ref="Water"/>
-    <fraction n="0.31" ref="CW90"/>
+    <fraction n="0.1158" ref="Water"/>
+    <fraction n="0.8842" ref="CW90"/>
   </material>
   
   <material name="Inconel625" state="solid">
